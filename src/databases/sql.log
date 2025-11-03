@@ -1,0 +1,98 @@
+timestamp: 2025-09-23T21:25:38.836493
+CREATE TABLE "exchange"(
+    "id" SERIAL PRIMARY KEY,
+    "mic" VARCHAR(10) NOT NULL UNIQUE,
+    "name" VARCHAR(512) NOT NULL,
+    "country" VARCHAR(2) NOT NULL,
+    "tz" VARCHAR(512) NOT NULL
+);
+success!
+timestamp: 2025-09-23T21:25:38.873073
+CREATE TABLE "source"(
+    "id" SERIAL PRIMARY KEY,
+    "code" VARCHAR(16) NOT NULL UNIQUE,
+    "publisher" VARCHAR(32) NOT NULL,
+    "contact" VARCHAR(512)
+);
+success!
+timestamp: 2025-09-23T21:25:38.885439
+CREATE TABLE "instrument"(
+    "id" SERIAL PRIMARY KEY,
+    "id_type" VARCHAR(8),
+    "primary_id" VARCHAR(32) NOT NULL UNIQUE,
+    "ticker" VARCHAR(32),
+    "name" VARCHAR(512) NOT NULL,
+    "exchange_mic" INTEGER REFERENCES "exchange" ("id") ON DELETE CASCADE ON UPDATE CASCADE  NOT NULL ,
+    "currency" VARCHAR(3) NOT NULL,
+    "lot_size" INTEGER
+);
+success!
+timestamp: 2025-09-23T21:25:38.897146
+CREATE TABLE "instrument_id_map"(
+    "id" SERIAL PRIMARY KEY,
+    "instrument_id" INTEGER REFERENCES "instrument" ("id") ON DELETE CASCADE ON UPDATE CASCADE  NOT NULL ,
+    "id_type" VARCHAR(8),
+    "value" VARCHAR(64) NOT NULL,
+    "is_primary" CHAR(1)
+);
+success!
+timestamp: 2025-09-23T21:25:38.905264
+CREATE TABLE "corporate_action"(
+    "id" SERIAL PRIMARY KEY,
+    "instrument_id" INTEGER REFERENCES "instrument" ("id") ON DELETE CASCADE ON UPDATE CASCADE  NOT NULL ,
+    "action_type" VARCHAR(16) NOT NULL,
+    "ex_date" DATE NOT NULL,
+    "factor" NUMERIC(20,10),
+    "cash_amount" NUMERIC(20,8),
+    "currency" VARCHAR(3),
+    "source_id" INTEGER REFERENCES "source" ("id") ON DELETE CASCADE ON UPDATE CASCADE  
+);
+success!
+timestamp: 2025-09-23T21:32:22.888731
+CREATE TABLE "eq_eod"(
+    "id" SERIAL PRIMARY KEY,
+    "instrument_id" INTEGER REFERENCES "instrument" ("id") ON DELETE CASCADE ON UPDATE CASCADE  NOT NULL ,
+    "price_date" DATE NOT NULL,
+    "open" NUMERIC(20,8),
+    "high" NUMERIC(20,8),
+    "low" NUMERIC(20,8),
+    "close" NUMERIC(20,8),
+    "vwap" NUMERIC(20,8),
+    "volume" BIGINT,
+    "turnover" NUMERIC(20,2),
+    "source_id" INTEGER REFERENCES "source" ("id") ON DELETE CASCADE ON UPDATE CASCADE  NOT NULL ,
+    "ingested_at" TIMESTAMP NOT NULL DEFAULT NULL,
+    "tz_source" VARCHAR(512)
+);
+success!
+timestamp: 2025-09-23T21:36:22.681730
+CREATE TABLE "eq_intra"(
+    "id" SERIAL PRIMARY KEY,
+    "instrument_id" INTEGER REFERENCES "instrument" ("id") ON DELETE CASCADE ON UPDATE CASCADE  NOT NULL ,
+    "ts" TIMESTAMP NOT NULL,
+    "open" NUMERIC(20,8),
+    "high" NUMERIC(20,8),
+    "low" NUMERIC(20,8),
+    "last" NUMERIC(20,8),
+    "bid" NUMERIC(20,8),
+    "ask" NUMERIC(20,8),
+    "bid_size" BIGINT,
+    "ask_size" BIGINT,
+    "volume" BIGINT,
+    "turnover" NUMERIC(20,2),
+    "source_id" INTEGER REFERENCES "source" ("id") ON DELETE CASCADE ON UPDATE CASCADE  NOT NULL ,
+    "ingested_at" TIMESTAMP NOT NULL DEFAULT '2025-09-23 21:36:22',
+    "tz_source" VARCHAR(512)
+);
+success!
+timestamp: 2025-09-23T21:36:22.692058
+CREATE TABLE "ingest_log"(
+    "id" SERIAL PRIMARY KEY,
+    "source_id" INTEGER REFERENCES "source" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "payload" JSON,
+    "received_at" TIMESTAMP,
+    "status" VARCHAR(16),
+    "message" TEXT
+);
+success!
+success!

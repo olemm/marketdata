@@ -1,0 +1,12 @@
+[project]
+name = "marketdata"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "psycopg2>=2.9.11",
+    "py4web>=1.20251012.1",
+    "pymysql>=1.1.2",
+    "pytz>=2025.2",
+]
